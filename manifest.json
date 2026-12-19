@@ -1,21 +1,16 @@
 {
-  "name": "Sandeep ERP Suite",
-  "short_name": "SandeepERP",
-  "description": "Enterprise Resource Planning for Corporate Hub",
+  "name": "DC Reports",
+  "short_name": "DC Reports",
+  "description": "Field reporting, planning, expense tracking and Excel exports.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#00E5FF",
+  "background_color": "#0c1220",
+  "theme_color": "#203879",
   "icons": [
     {
-      "src": "./logo.png",
-      "sizes": "192x192",
-      "type": "image/jpeg"
-    },
-    {
-      "src": "./logo.png",
-      "sizes": "512x512",
-      "type": "image/jpeg"
+      "src": "./dc.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }

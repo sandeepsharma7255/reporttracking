@@ -1,57 +1,40 @@
-const CACHE_NAME = 'sandeep-erp-v5';
-const urlsToCache = [
-  './',
-  './index.html',
-  './manifest.json',
-  './logo.png'
+const CACHE = "dc-reports-2026-12-v1";
+const assets = [
+  "./",
+  "./index.html",
+  "./workspace.js",
+  "./studio.css",
+  "./formulas.js",
+  "./dc.svg",
+  "./manifest.json",
+  "./logo.png",
 ];
-
-self.addEventListener('install', event => {
-  self.skipWaiting(); // Force the waiting service worker to become the active service worker
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        return cache.addAll(urlsToCache);
-      })
-  );
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName); // Delete old caches
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          if (event.request.url.startsWith(self.location.origin)) {
-            cache.put(event.request, responseClone);
-          }
-        });
-        return response;
-      })
-      .catch(() => {
-        return caches.match(event.request).then(cachedResponse => {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-        });
-      })
-  );
+const allowed = new Set(
+  assets.map((x) => new URL(x, self.registration.scope).href),
+);
+self.addEventListener("install", (e) =>
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(assets))
+      .then(() => self.skipWaiting()),
+  ),
+);
+self.addEventListener("activate", (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k !== CACHE && /^(dc-reports-|sandeep-erp-)/.test(k))
+            .map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  ),
+);
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET" || !allowed.has(e.request.url)) return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
